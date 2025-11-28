@@ -9,7 +9,7 @@ Feature: Support autoenv setting
         And   candidate kscript is installed at version 1.5.0
         And   candidate kscript is installed at version 1.6.0
 
-    Scenario: No action if autoenv turned off
+    Scenario: No action after cd if autoenv turned off
         Given SDKMAN! config sets sdkman_auto_env to false
         And   file /tmp/autoenv-test/.sdkmanrc exists with content
             """
@@ -30,12 +30,28 @@ Feature: Support autoenv setting
             1.10.1
             """
 
-    Scenario: .sdkmanrc loaded if autoenv turned on
+    Scenario: No action after starting fish if autoenv turned off
+        Given SDKMAN! config sets sdkman_auto_env to false
+        And   file .sdkmanrc exists with content
+            """
+            ant=1.9.9
+            """
+        When we run fish script
+            """
+            echo (basename (realpath $ANT_HOME)) > /tmp/autoenv-test.log
+            """
+        Then file /tmp/autoenv-test.log contains
+            """
+            1.10.1
+            """
+
+    Scenario: .sdkmanrc loaded after cd if autoenv turned on
         Given SDKMAN! config sets sdkman_auto_env to true
         And   file /tmp/autoenv-test/.sdkmanrc exists with content
             """
             ant=1.9.9
             """
+        And   file .sdkmanrc does not exist
         When we run fish script
             """
             echo (basename (realpath $ANT_HOME)) > /tmp/autoenv-test.log
@@ -51,10 +67,40 @@ Feature: Support autoenv setting
             1.10.1
             """
 
-    # TODO: But that PR had been merged back when -- re-investigate
-    @pending # This one doesn't work due to a bug in sdkman. Track: https://github.com/sdkman/sdkman-cli/pull/878
+    Scenario: .sdkmanrc loaded after starting fish if autoenv turned on
+        Given SDKMAN! config sets sdkman_auto_env to true
+        And   file .sdkmanrc exists with content
+            """
+            ant=1.9.9
+            """
+        When we run fish script
+            """
+            echo (basename (realpath $ANT_HOME)) > /tmp/autoenv-test.log
+            """
+        Then file /tmp/autoenv-test.log contains
+            """
+            1.9.9
+            """
+
+    Scenario: .sdkmanrc loaded in a subshell that starts in another directory
+        Given SDKMAN! config sets sdkman_auto_env to true
+        And   file .sdkmanrc does not exist
+        And   file /tmp/autoenv-test/.sdkmanrc exists with content
+            """
+            ant=1.9.9
+            """
+        When we run fish script
+            """
+            sh -c 'cd /tmp/autoenv-test && fish -c "basename (realpath \$ANT_HOME) > /tmp/autoenv-test.log"'
+            """
+        Then file /tmp/autoenv-test.log contains
+            """
+            1.9.9
+            """
+
     Scenario: Switching between directories with .sdkmanrc
         Given SDKMAN! config sets sdkman_auto_env to true
+        And   file .sdkmanrc does not exist
         And   file /tmp/autoenv-test-1/.sdkmanrc exists with content
             """
             ant=1.9.9
