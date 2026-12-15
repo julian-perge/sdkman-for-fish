@@ -85,6 +85,22 @@ Feature: Corner Cases
         Then  the exit code is 0
         And   the output contains "Using ant version 1.9.9 in this shell."
 
+    Scenario: Clearing the environment resets SDKMAN_ENV
+        Given file /tmp/env-test/.sdkmanrc exists with content
+            """
+            ant=1.9.9
+            """
+        When  we run fish script
+            """
+            cd /tmp/env-test
+            sdk env
+            echo "SDKMAN_ENV=$SDKMAN_ENV"
+            sdk env clear
+            echo "SDKMAN_ENV=$SDKMAN_ENV"
+            """
+        Then  the output contains "SDKMAN_ENV=/tmp/env-test"
+        And   the output contains "SDKMAN_ENV="
+
     Scenario: Install a candidate in a session initialized by an older SDKMAN! release
         Given environment variable SDKMAN_CANDIDATES_DIR is set to "$HOME/.sdkman/candidates"
         When  we run "sdk install kscript" in Fish

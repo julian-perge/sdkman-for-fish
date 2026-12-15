@@ -18,6 +18,7 @@ When('we run fish script') do |script_content|
   end
 
   @output_fish_script = out.strip
+  @response = { stdout: out.lines }
 end
 
 Then(/^the output is$/) do |text|

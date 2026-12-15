@@ -85,11 +85,9 @@ function __fish_sdkman_run_in_bash
                 set value (string split : "$value")
             end
 
-            if test -n value
-                set -gx $var $value
-                # Note: This makes SDKMAN_{OFFLINE_MODE,ENV} environment variables.
-                #       That gives it the behaviour we _want_!
-            end
+            set -gx $var $value
+            # Note: This makes SDKMAN_{OFFLINE_MODE,ENV} environment variables.
+            #       That gives it the behaviour we _want_!
         end
     end
 
