@@ -2,7 +2,7 @@
 
 module WrapperHelper
   def reject_then_select(lines, exclude, select)
-    lines.select do |e|
+    lines.map { |key, value| "#{key}=#{value}" }.select do |e|
       (exclude.nil? || e !~ exclude) && e =~ select
     end.sort
   end

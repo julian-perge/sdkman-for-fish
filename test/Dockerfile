@@ -1,4 +1,4 @@
-FROM ubuntu@sha256:678c6550cc43645e08669028bc177f50be4e7c5b8cca677067b1914d4afc7a03
+FROM ubuntu@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -30,15 +30,6 @@ RUN groupadd -r test \
  && useradd --no-log-init -r -g test -m -d $TEST_HOME test
 USER test
 RUN curl -s "https://get.sdkman.io" | bash
-
-# To speed up tests, uncomment this shared setup:
-SHELL ["/bin/bash", "-c"]
-RUN source "$TEST_HOME/.sdkman/bin/sdkman-init.sh" \
- && sdk install ant 1.9.7 \
- && sdk install ant 1.9.9 \
- && sdk install ant 1.10.1 \
- && sdk install kscript 1.5.0 \
- && sdk install kscript 1.6.0
 
 # "Install" sdkman-for-fish
 RUN mkdir -p $TEST_HOME/.config/fish/

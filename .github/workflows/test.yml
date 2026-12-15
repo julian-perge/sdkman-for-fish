@@ -30,7 +30,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 4.0.6
+          ruby-version: 4.0.10
 
       - name: Install Test Dependencies
         working-directory: test
@@ -101,7 +101,7 @@ jobs:
       - name: Install sdkman-for-fish
         shell: fish "{0}"
         run: |
-          fisher install reitzig/sdkman-for-fish@${{ github.sha }}
+          fisher install ${{ github.repository }}@${{ github.sha }}
 
       - name: Confirm install
         shell: fish "{0}"

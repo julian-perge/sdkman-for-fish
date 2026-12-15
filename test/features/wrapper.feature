@@ -20,8 +20,8 @@ Feature: Wrapping of Bash
         And  the output is the same
         And  environment variable PATH is the same
         And  environment variables *_HOME are the same
-        And  environment variables SDKMAN_* are the same except for SDKMAN_OFFLINE_MODE
-             # NB: SDKMAN_OFFLINE_MODE is not an environment variable in bash, so ignore it here.
+        And  environment variables SDKMAN_* are the same except for SDKMAN_OFFLINE_MODE, SDKMAN_ENV
+             # NB: These are not environment variables in bash, so ignore them here.
         Examples:
             | command                                             |
             | sdk                                                 |

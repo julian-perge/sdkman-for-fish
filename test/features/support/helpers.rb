@@ -67,7 +67,7 @@ def run_fish_command(cmd)
       #{@command.nil? ? '' : @command}
       fish -c '#{cmd} > #{files[:stdout]} 2> #{files[:stderr]}; \
                echo $status > #{files[:status]}; \
-               env > #{files[:env]}; \
+               command env > #{files[:env]}; \
               '
       #{@command.nil? ? '' : ')'}
     FISH

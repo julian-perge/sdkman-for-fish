@@ -18,6 +18,7 @@ When('we run fish script') do |script_content|
   end
 
   @output_fish_script = out.strip
+  @response = { stdout: out.lines }
 end
 
 Then(/^the output is$/) do |text|
@@ -36,11 +37,34 @@ Then(/^environment variable ([A-Z_]+) has value "([^"]+)"$/) do |key, value|
   expect(@response[:env][key]).to eq(value)
 end
 
+Then(/^environment variable ([A-Z_]+) ends with "([^"]+)"$/) do |key, value|
+  expect(@response[:env][key]).to end_with(value)
+end
+
+Then('environment variable {env_name} does contain {string}') do |key, value|
+  expect(@response[:env][key]).to include(value)
+end
+
+Then('environment variable {env_name} does not contain {string}') do |key, value|
+  expect(@response[:env][key]).to_not include(value)
+end
+
+Then('environment variable {env_name} has no value') do |key|
+  expect(@response[:env]).to_not have_key(key)
+end
+
+def _output_lines
+  @response[:stdout]
+    .select { |line| !line.strip.empty? }
+    .map { |line| line.gsub(/\e\[[\d;]*m/, '').strip }
+end
+
 And('the output contains {string}') do |content|
-  output = @response[:stdout]
-             .select { |line| !line.strip.empty? }
-             .map { |line| line.strip }
-  expect(output).to include(content)
+  expect(_output_lines).to include(content)
+end
+
+And('the output does not contain {string}') do |content|
+  expect(_output_lines).to_not include(content)
 end
 
 Then(/^file ([a-zA-Z0-9\-_.\/]+) contains$/) do |file,content|

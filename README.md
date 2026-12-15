@@ -1,32 +1,38 @@
 # SDKMAN! for fish
 
-[![license](https://img.shields.io/github/license/reitzig/sdkman-for-fish.svg)](https://github.com/reitzig/sdkman-for-fish/blob/main/LICENSE)
-[![release](https://img.shields.io/github/release/reitzig/sdkman-for-fish.svg)](https://github.com/reitzig/sdkman-for-fish/releases/latest)
-[![GitHub release date](https://img.shields.io/github/release-date/reitzig/sdkman-for-fish.svg)](https://github.com/reitzig/sdkman-for-fish/releases)
-[![Tests](https://github.com/reitzig/sdkman-for-fish/actions/workflows/test.yml/badge.svg)](https://github.com/reitzig/sdkman-for-fish/actions/workflows/test.yml)
-[![CodeQL](https://github.com/reitzig/sdkman-for-fish/actions/workflows/codeql.yml/badge.svg)](https://github.com/reitzig/sdkman-for-fish/actions/workflows/codeql.yml)
+[![license](https://img.shields.io/github/license/julian-perge/sdkman-for-fish.svg)](https://github.com/julian-perge/sdkman-for-fish/blob/main/LICENSE)
+[![release](https://img.shields.io/github/release/julian-perge/sdkman-for-fish.svg)](https://github.com/julian-perge/sdkman-for-fish/releases/latest)
+[![GitHub release date](https://img.shields.io/github/release-date/julian-perge/sdkman-for-fish.svg)](https://github.com/julian-perge/sdkman-for-fish/releases)
+[![Tests](https://github.com/julian-perge/sdkman-for-fish/actions/workflows/test.yml/badge.svg)](https://github.com/julian-perge/sdkman-for-fish/actions/workflows/test.yml)
+[![CodeQL](https://github.com/julian-perge/sdkman-for-fish/actions/workflows/codeql.yml/badge.svg)](https://github.com/julian-perge/sdkman-for-fish/actions/workflows/codeql.yml)
 
 Makes command `sdk` from [SDKMAN!] usable from [fish], including auto-completion.
 Also adds binaries from installed SDKs to the PATH.
 
-Version 2.1.0 has been tested with 
+This is a fork of the plugin by Raphael Reitzig, with fixes for the open issues of the original.
+See the [changelog](CHANGELOG.md).
 
- - fish 3.7 and 
- - SDKMAN! 5.18.2 on
- - Ubuntu 22.04 LTS and macOS 14.4
+It has been tested with
+
+ - fish 4.2 and SDKMAN! 5.24.0 on Ubuntu 26.04 LTS (all scenarios), and
+ - fish 4.9 and SDKMAN! 5.23.0 on macOS 27 (by hand).
 
 ## Install
 
 With [fisher] (install separately):
 
 ```
-fisher install reitzig/sdkman-for-fish@v2.1.0
+fisher install julian-perge/sdkman-for-fish
 ```
+
+If `fisher list` shows another `sdkman-for-fish`, remove that one first with `fisher remove`.
 
 _Note:_ 
 
  - Only compatible with fisher v4 upwards; v3 is no longer supported.
  - You have to install [SDKMAN!] separately.
+ - Needs fish 3.5 or newer.
+ - SDKMAN! needs bash 4 or newer. macOS ships bash 3.2, so run `brew install bash` there.
  - If you have installed SDKMAN! at a custom location, you need to either
    - set environment variable `SDKMAN_DIR` to that path with `set -Ux`, or 
    - add

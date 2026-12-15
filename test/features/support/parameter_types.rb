@@ -30,9 +30,9 @@ ParameterType(
 
 ParameterType(
   name: 'env_glob',
-  regexp: /[A-Z_*]+/,
+  regexp: /[A-Z_*]+(?:, [A-Z_*]+)*/,
   type: Regexp,
-  transformer: lambda do |glob|
-    /^#{glob.gsub('*', '[A-Z_]*')}=/
+  transformer: lambda do |globs|
+    /^(?:#{globs.gsub('*', '[A-Z_]*').gsub(', ', '|')})=/
   end
 )

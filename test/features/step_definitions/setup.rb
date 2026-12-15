@@ -1,28 +1,31 @@
 require 'fileutils'
 require 'tempfile'
 
+def _mock_install(candidate, version)
+  candidate_dir = "#{ENV['HOME']}/.sdkman/candidates/#{candidate}"
+  binary = "#{candidate_dir}/#{version}/bin/#{candidate}"
+
+  FileUtils.mkdir_p(File.dirname(binary))
+  File.write(binary, "#!/bin/sh\necho #{candidate} #{version}\n")
+  FileUtils.chmod(0o755, binary)
+
+  FileUtils.rm_f("#{candidate_dir}/current")
+  FileUtils.ln_s(version, "#{candidate_dir}/current")
+end
+
 Given(/^candidate (\w+) is installed at version (\d+(?:\.\d+)*)$/) do |candidate, version|
-  # TODO: Can we mock-install instead?
-  #       Something like
-  #
-  #         mkdir -p ${SDKMAN_CANDIDATES_DIR}/${candidate}/{version}/bin \
-  #           && touch ${SDKMAN_CANDIDATES_DIR}/${candidate}/${version}/bin/${candidate} &&
-  #           ln -s ${SDKMAN_CANDIDATES_DIR}/${candidate}/current ${SDKMAN_CANDIDATES_DIR}/${candidate}/${version}
-  #
-  #       should be quite enough to trick sdk as far as we need it to trick.
-  #       Or is it?
-  run_bash_command("sdk install #{candidate} #{version}") unless installed?(candidate, version)
+  _mock_install(candidate, version)
 end
 
 Given(/^candidate (\w+) is installed$/) do |candidate|
-  run_bash_command("sdk install #{candidate}") unless installed?(candidate)
+  _mock_install(candidate, '1.0.0') unless installed?(candidate)
 end
 
 def _uninstall_candidate_version(candidate_dir)
   %r{/([^/]+)/([^/]+)$}.match(candidate_dir) do |match|
     candidate = match[1]
     version = match[2]
-    run_bash_command("sdk rm #{candidate} #{version}") unless version == 'current'
+    run_bash_command("sdk rm --force #{candidate} #{version}") unless version == 'current'
   end
 end
 
@@ -37,6 +40,14 @@ end
 Given(/^file ([a-zA-Z0-9\-_.\/]+) exists with content/) do |filename,content|
   FileUtils.mkdir_p(File.dirname(filename))
   File.write(filename, content)
+end
+
+And(/^file ([a-zA-Z0-9\-_.\/]+) is executable$/) do |filename|
+  FileUtils.chmod(0o755, filename)
+end
+
+And(/^file ([a-zA-Z0-9\-_.\/]+) does not exist/) do |filename|
+  FileUtils.rm_f(filename)
 end
 
 $fish_config_files = []
@@ -107,7 +118,7 @@ And(/^fish config contains `([^`]+)`$/) do |line|
     end
   end
 
-  config = File.exist?($fish_config) ? File.readlines($fish_config) : ''
+  config = File.exist?($fish_config) ? File.readlines($fish_config) : []
   config << "\n\n# Added by sdkman-for-fish test\n#{line}"
 
   File.write($fish_config, config.join("\n"))
