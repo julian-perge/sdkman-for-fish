@@ -1,5 +1,9 @@
 Feature: Corner Cases
 
+    Background:
+        Given candidate ant is installed at version 1.9.9
+        And   candidate ant is installed at version 1.10.1
+
     Scenario: sdk not initialized in this shell
         Given environment variable SDKMAN_DIR is not set
         When  a new Fish shell is launched

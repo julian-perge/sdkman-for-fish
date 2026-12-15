@@ -1,21 +1,24 @@
 require 'fileutils'
 require 'tempfile'
 
+def _mock_install(candidate, version)
+  candidate_dir = "#{ENV['HOME']}/.sdkman/candidates/#{candidate}"
+  binary = "#{candidate_dir}/#{version}/bin/#{candidate}"
+
+  FileUtils.mkdir_p(File.dirname(binary))
+  File.write(binary, "#!/bin/sh\necho #{candidate} #{version}\n")
+  FileUtils.chmod(0o755, binary)
+
+  FileUtils.rm_f("#{candidate_dir}/current")
+  FileUtils.ln_s(version, "#{candidate_dir}/current")
+end
+
 Given(/^candidate (\w+) is installed at version (\d+(?:\.\d+)*)$/) do |candidate, version|
-  # TODO: Can we mock-install instead?
-  #       Something like
-  #
-  #         mkdir -p ${SDKMAN_CANDIDATES_DIR}/${candidate}/{version}/bin \
-  #           && touch ${SDKMAN_CANDIDATES_DIR}/${candidate}/${version}/bin/${candidate} &&
-  #           ln -s ${SDKMAN_CANDIDATES_DIR}/${candidate}/current ${SDKMAN_CANDIDATES_DIR}/${candidate}/${version}
-  #
-  #       should be quite enough to trick sdk as far as we need it to trick.
-  #       Or is it?
-  run_bash_command("sdk install #{candidate} #{version}") unless installed?(candidate, version)
+  _mock_install(candidate, version)
 end
 
 Given(/^candidate (\w+) is installed$/) do |candidate|
-  run_bash_command("sdk install #{candidate}") unless installed?(candidate)
+  _mock_install(candidate, '1.0.0') unless installed?(candidate)
 end
 
 def _uninstall_candidate_version(candidate_dir)
