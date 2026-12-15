@@ -118,7 +118,7 @@ And(/^fish config contains `([^`]+)`$/) do |line|
     end
   end
 
-  config = File.exist?($fish_config) ? File.readlines($fish_config) : ''
+  config = File.exist?($fish_config) ? File.readlines($fish_config) : []
   config << "\n\n# Added by sdkman-for-fish test\n#{line}"
 
   File.write($fish_config, config.join("\n"))

@@ -31,6 +31,29 @@ Feature: Corner Cases
         And   environment variable SDKMAN_DIR has value "/tmp/sdkman"
         And   environment variable ANT_HOME has value "/tmp/sdkman/candidates/ant/current"
 
+    Scenario: Custom installation path set after the plugin is loaded
+        Given SDKMAN! is installed at /tmp/sdkman
+        And   fish config contains `set -gx SDKMAN_DIR /tmp/sdkman`
+        When  we run "sdk version" in Fish
+        Then  the exit code is 0
+        And   the output contains "SDKMAN!"
+        And   environment variable SDKMAN_DIR has value "/tmp/sdkman"
+        And   environment variable ANT_HOME has value "/tmp/sdkman/candidates/ant/current"
+
+    Scenario: Plugin manager loads the plugin from within a function
+        When  we run fish script
+            """
+            fish --no-config -c '
+                function install_plugin
+                    source ~/.config/fish/conf.d/sdk.fish
+                    source ~/.config/fish/functions/sdk.fish
+                end
+                install_plugin
+                sdk version </dev/null
+            '
+            """
+        Then  the output contains "SDKMAN!"
+
     Scenario Outline: Completions with custom installation path
         Given SDKMAN! is installed at /tmp/sdkman
         And   environment variable SDKMAN_DIR is set to "/tmp/sdkman"

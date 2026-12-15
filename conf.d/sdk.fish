@@ -21,30 +21,6 @@ function __fish_sdkman_find_bash
     echo "WARNING: SDKMAN! needs bash 4 or newer, but none was found. On macOS, run 'brew install bash'." >&2
 end
 
-# Account for custom install locations
-if set -q __sdkman_custom_dir
-    set -gx SDKMAN_DIR "$__sdkman_custom_dir"
-end
-# Guard: SDKMAN! needs to be installed
-if set -q SDKMAN_DIR; and not test -f "$SDKMAN_DIR/bin/sdkman-init.sh"
-    echo "WARNING: SDKMAN! installation path set to $SDKMAN_DIR, but no installation found there"
-    exit 0
-end
-
-# Unless overridden, use the default location:
-if not set -q SDKMAN_DIR
-    set -gx SDKMAN_DIR "$HOME/.sdkman"
-end
-
-set __fish_sdkman_init "$SDKMAN_DIR/bin/sdkman-init.sh"
-
-# Guard: SDKMAN! needs to be installed
-if not test -f "$__fish_sdkman_init"
-    exit 0
-end
-
-set -g __fish_sdkman_load_sdk 'eval "$(sed -E "s/^([[:space:]]*).*(__sdkman_export_candidate_home|to_path|export PATH).*/\1:/" "$SDKMAN_DIR/bin/sdkman-init.sh")"'
-
 # Runs the given command in bash, capturing some side effects
 # and repeating them on the current fish shell.
 # Returns the same status code as the given command.
@@ -94,19 +70,52 @@ function __fish_sdkman_run_in_bash
     return $sdkStatus
 end
 
-# Set up auto_env
-if string match -qr "^sdkman_auto_env=true" <"$SDKMAN_DIR/etc/config"
-    function __fish_sdkman_autoenv --on-variable PWD
-        # Run the (modified) init script, which performs the checks and calls for us!
-        __fish_sdkman_run_in_bash "$__fish_sdkman_load_sdk"
+function __fish_sdkman_full_init
+    set -gx SDKMAN_DIR "$SDKMAN_DIR"
+    __fish_sdkman_run_in_bash 'source "$SDKMAN_DIR/bin/sdkman-init.sh"'
+end
+
+function __fish_sdkman_run_with_sdk
+    if test "$SDKMAN_CANDIDATES_DIR" != "$SDKMAN_DIR/candidates"
+        __fish_sdkman_full_init
     end
+
+    __fish_sdkman_run_in_bash 'eval "$(sed -E "s/^([[:space:]]*).*(__sdkman_export_candidate_home|to_path|export PATH).*/\1:/" "$SDKMAN_DIR/bin/sdkman-init.sh")" && '"$argv"
+end
+
+# Set up auto_env
+function __fish_sdkman_autoenv --on-variable PWD
+    if test -f "$SDKMAN_DIR/etc/config"; and string match -qr "^sdkman_auto_env=true" <"$SDKMAN_DIR/etc/config"
+        # Run the (modified) init script, which performs the checks and calls for us!
+        __fish_sdkman_run_with_sdk :
+    end
+end
+
+# Account for custom install locations
+if set -q __sdkman_custom_dir
+    set -gx SDKMAN_DIR "$__sdkman_custom_dir"
+end
+# Guard: SDKMAN! needs to be installed
+if set -q SDKMAN_DIR; and not test -f "$SDKMAN_DIR/bin/sdkman-init.sh"
+    echo "WARNING: SDKMAN! installation path set to $SDKMAN_DIR, but no installation found there"
+    exit 0
+end
+
+# Unless overridden, use the default location:
+if not set -q SDKMAN_DIR
+    set -gx SDKMAN_DIR "$HOME/.sdkman"
+end
+
+# Guard: SDKMAN! needs to be installed
+if not test -f "$SDKMAN_DIR/bin/sdkman-init.sh"
+    exit 0
 end
 
 # If this is a subshell of a(n initialized) fish owned by the same user,
 # no initialization necessary.
 # Otherwise:
-if not set -q SDKMAN_CANDIDATES_DIR; or not test -O "$SDKMAN_CANDIDATES_DIR"
-    __fish_sdkman_run_in_bash "source $__fish_sdkman_init"
-else if functions -q __fish_sdkman_autoenv
+if test "$SDKMAN_CANDIDATES_DIR" != "$SDKMAN_DIR/candidates"; or not test -O "$SDKMAN_CANDIDATES_DIR"
+    __fish_sdkman_full_init
+else
     __fish_sdkman_autoenv
 end
