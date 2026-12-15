@@ -39,7 +39,7 @@ end
 And('the output contains {string}') do |content|
   output = @response[:stdout]
              .select { |line| !line.strip.empty? }
-             .map { |line| line.strip }
+             .map { |line| line.gsub(/\e\[[\d;]*m/, '').strip }
   expect(output).to include(content)
 end
 

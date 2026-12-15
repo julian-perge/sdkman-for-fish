@@ -37,6 +37,6 @@ function sdk -d "Manage SDKs"
         end
     else
         # Declare the _actual_ sdk command for fish
-        __fish_sdkman_run_in_bash "source \"$__fish_sdkman_noexport_init\" && sdk $argv"
+        __fish_sdkman_run_in_bash "$__fish_sdkman_load_sdk && sdk $argv"
     end
 end

@@ -29,20 +29,7 @@ if not test -f "$__fish_sdkman_init"
     exit 0
 end
 
-# Copied from https://github.com/jorgebucaran/fisher/blob/main/functions/fisher.fish to be consistent:
-set --query fisher_path || set --local fisher_path $__fish_config_dir
-set __fish_sdkman_noexport_init "$fisher_path/functions/__sdkman-noexport-init.sh"
-
-# Hack for issue #19:
-# Create version of sdkman-init that doesn't export any environment variables.
-# Refresh if sdkman-init changed.
-if  begin       not test -f "$__fish_sdkman_noexport_init";
-          or    env test "$__fish_sdkman_init" -nt "$__fish_sdkman_noexport_init"
-    end
-    mkdir -p (dirname $__fish_sdkman_noexport_init)
-    sed -E -e 's/^(\s*).*(export|to_path).*$/\1:/g' "$__fish_sdkman_init" \
-        > "$__fish_sdkman_noexport_init"
-end
+set -g __fish_sdkman_load_sdk 'eval "$(sed -E "s/^([[:space:]]*).*(__sdkman_export_candidate_home|to_path|export PATH).*/\1:/" "$SDKMAN_DIR/bin/sdkman-init.sh")"'
 
 # Runs the given command in bash, capturing some side effects
 # and repeating them on the current fish shell.
@@ -97,9 +84,7 @@ end
 if grep -q "^sdkman_auto_env=true" "$SDKMAN_DIR/etc/config"
     function __fish_sdkman_autoenv --on-variable PWD
         # Run the (modified) init script, which performs the checks and calls for us!
-        __fish_sdkman_run_in_bash "source \"$__fish_sdkman_noexport_init\""
-
-        set -x SDKMAN_OLD_PWD "$PWD" # needed by the Bash implementation
+        __fish_sdkman_run_in_bash "$__fish_sdkman_load_sdk"
     end
 end
 

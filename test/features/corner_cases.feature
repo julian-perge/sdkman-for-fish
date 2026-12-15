@@ -51,6 +51,12 @@ Feature: Corner Cases
             | current an      | ant           |
             | upgrade an      | ant           |
 
+    Scenario: Install a candidate in a session initialized by an older SDKMAN! release
+        Given environment variable SDKMAN_CANDIDATES_DIR is set to "$HOME/.sdkman/candidates"
+        When  we run "sdk install kscript" in Fish
+        Then  the exit code is 0
+        And   the output contains "Done installing!"
+
     @pending # cf. issue #10
     Scenario: PATH should contain only valid paths
         Given candidate kscript is installed
