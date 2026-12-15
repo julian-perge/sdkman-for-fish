@@ -7,6 +7,20 @@
 # MIT License (MIT)
 # https://github.com/reitzig/sdkman-for-fish
 
+function __fish_sdkman_find_bash
+    set -q __fish_sdkman_bash; and return
+
+    for candidate in (command -s -a bash) /opt/homebrew/bin/bash /usr/local/bin/bash /home/linuxbrew/.linuxbrew/bin/bash
+        if test -x $candidate; and $candidate -c '((BASH_VERSINFO[0] >= 4))' &>/dev/null
+            set -g __fish_sdkman_bash $candidate
+            return
+        end
+    end
+
+    set -g __fish_sdkman_bash bash
+    echo "WARNING: SDKMAN! needs bash 4 or newer, but none was found. On macOS, run 'brew install bash'." >&2
+end
+
 # Account for custom install locations
 if set -q __sdkman_custom_dir
     set -gx SDKMAN_DIR "$__sdkman_custom_dir"
@@ -42,8 +56,9 @@ function __fish_sdkman_run_in_bash
     # pipe it as well.
     #
     # TODO: Can somebody get this to work without the overhead of a file?
+    __fish_sdkman_find_bash
     set pipe (command mktemp)
-    command bash -c "$argv[1];
+    command $__fish_sdkman_bash -c "$argv[1];
              echo -e \"\$?\" > $pipe;
              env | grep -e '^SDKMAN_\|^PATH' >> $pipe;
              env | grep -i -E \"^(`echo \${SDKMAN_CANDIDATES_CSV} | sed 's/,/|/g'`)_HOME\" >> $pipe;

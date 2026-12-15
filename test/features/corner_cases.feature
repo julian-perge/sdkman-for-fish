@@ -72,6 +72,19 @@ Feature: Corner Cases
         Then  completion should propose "1.10.1, 1.9.9"
         And   completion should not propose garbage
 
+    Scenario: The first bash on the PATH is too old for SDKMAN!
+        Given file /tmp/old-bash/bash exists with content
+            """
+            #!/bin/sh
+            echo "bad substitution" >&2
+            exit 1
+            """
+        And   file /tmp/old-bash/bash is executable
+        And   environment variable PATH is set to "/tmp/old-bash:$PATH"
+        When  we run "sdk use ant 1.9.9" in Fish
+        Then  the exit code is 0
+        And   the output contains "Using ant version 1.9.9 in this shell."
+
     Scenario: Install a candidate in a session initialized by an older SDKMAN! release
         Given environment variable SDKMAN_CANDIDATES_DIR is set to "$HOME/.sdkman/candidates"
         When  we run "sdk install kscript" in Fish

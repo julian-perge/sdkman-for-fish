@@ -32,7 +32,8 @@ function sdk -d "Manage SDKs"
                 return 1
             end
 
-            command curl -s "https://get.sdkman.io" | command bash | command sed '/All done!/q'
+            __fish_sdkman_find_bash
+            command curl -s "https://get.sdkman.io" | command $__fish_sdkman_bash | command sed '/All done!/q'
             echo "Please open a new terminal/shell to load SDKMAN!"
         end
     else

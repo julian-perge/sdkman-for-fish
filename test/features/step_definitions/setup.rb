@@ -42,6 +42,10 @@ Given(/^file ([a-zA-Z0-9\-_.\/]+) exists with content/) do |filename,content|
   File.write(filename, content)
 end
 
+And(/^file ([a-zA-Z0-9\-_.\/]+) is executable$/) do |filename|
+  FileUtils.chmod(0o755, filename)
+end
+
 And(/^file ([a-zA-Z0-9\-_.\/]+) does not exist/) do |filename|
   FileUtils.rm_f(filename)
 end
