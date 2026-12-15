@@ -89,6 +89,10 @@ function __fish_sdkman_run_in_bash
 end
 
 function __fish_sdkman_full_init
+    if test -n "$SDKMAN_CANDIDATES_DIR"; and test "$SDKMAN_CANDIDATES_DIR" != "$SDKMAN_DIR/candidates"
+        __fish_sdkman_forget_candidates
+    end
+
     set -gx SDKMAN_DIR "$SDKMAN_DIR"
     __fish_sdkman_run_in_bash 'source "$SDKMAN_DIR/bin/sdkman-init.sh"'
 end
@@ -112,6 +116,16 @@ end
 # Account for custom install locations
 if set -q __sdkman_custom_dir
     set -gx SDKMAN_DIR "$__sdkman_custom_dir"
+end
+if test -n "$SDKMAN_CANDIDATES_DIR"
+    and string match -q -- '*/.sdkman' "$SDKMAN_DIR"
+    and test "$SDKMAN_DIR" != "$HOME/.sdkman"
+    and not test -O "$SDKMAN_DIR"
+    and test -f "$HOME/.sdkman/bin/sdkman-init.sh"
+    and not set -q __sdkman_custom_dir
+    and not set -qU SDKMAN_DIR
+    __fish_sdkman_forget_candidates
+    set -eg (set -gxn | string match 'SDKMAN_*')
 end
 # Guard: SDKMAN! needs to be installed
 if set -q SDKMAN_DIR; and not test -f "$SDKMAN_DIR/bin/sdkman-init.sh"

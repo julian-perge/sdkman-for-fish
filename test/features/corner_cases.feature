@@ -40,6 +40,23 @@ Feature: Corner Cases
         And   environment variable SDKMAN_DIR has value "/tmp/sdkman"
         And   environment variable ANT_HOME has value "/tmp/sdkman/candidates/ant/current"
 
+    Scenario: Switching to another SDKMAN! installation
+        When  we run fish script
+            """
+            cp -r ~/.sdkman /tmp/other-sdkman
+            rm -r /tmp/other-sdkman/candidates/ant
+            set -gx SDKMAN_DIR /tmp/other-sdkman
+            sdk version
+            rm -r /tmp/other-sdkman
+            echo "ANT_HOME=$ANT_HOME"
+            echo "ant entries on PATH: "(string match "*/candidates/ant/*" $PATH | count)
+            echo "SDKMAN_CANDIDATES_DIR=$SDKMAN_CANDIDATES_DIR"
+            """
+        Then  the output contains "SDKMAN!"
+        And   the output contains "ANT_HOME="
+        And   the output contains "ant entries on PATH: 0"
+        And   the output contains "SDKMAN_CANDIDATES_DIR=/tmp/other-sdkman/candidates"
+
     Scenario: Plugin manager loads the plugin from within a function
         When  we run fish script
             """
