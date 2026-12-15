@@ -23,16 +23,16 @@ function sdk -d "Manage SDKs"
         end
 
         if read_confirm "You don't seem to have SDKMAN! installed. Install now?"
-            if not which curl > /dev/null
+            if not command -q curl
                 echo "curl required"
                 return 1
             end
-            if not which bash > /dev/null
+            if not command -q bash
                 echo "bash required"
                 return 1
             end
 
-            curl -s "https://get.sdkman.io" | bash | sed '/All done!/q'
+            command curl -s "https://get.sdkman.io" | command bash | command sed '/All done!/q'
             echo "Please open a new terminal/shell to load SDKMAN!"
         end
     else

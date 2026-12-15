@@ -60,21 +60,21 @@ end
 # # # # # #
 
 function __fish_sdkman_candidates
-    cat "$SDKMAN_DIR"/var/candidates | string replace -a -r ',' '\n'
+    string split , <"$SDKMAN_DIR"/var/candidates
 end
 
 function __fish_sdkman_candidates_with_versions
-    set regexpHome (string replace -a '/' '\\/' "$HOME/")
-
-    find "$SDKMAN_DIR"/candidates/ -mindepth 2 -maxdepth 2 -name '*current' \
-    | awk -F '/' '{ print $(NF-1) }' \
-    | sort -u
+    for current in "$SDKMAN_DIR"/candidates/*/current
+        path basename (path dirname $current)
+    end
 end
 
 function __fish_sdkman_installed_versions
     set cmd (commandline -opc)
     if [ -d "$SDKMAN_DIR"/candidates/$cmd[3]/current ]
-        ls -v1 "$SDKMAN_DIR"/candidates/$cmd[3] | grep -v current
+        for dir in "$SDKMAN_DIR"/candidates/$cmd[3]/*
+            path basename $dir
+        end | string match -v current
     end
 end
 

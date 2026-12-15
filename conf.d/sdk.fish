@@ -42,14 +42,15 @@ function __fish_sdkman_run_in_bash
     # pipe it as well.
     #
     # TODO: Can somebody get this to work without the overhead of a file?
-    set pipe (mktemp)
-    bash -c "$argv[1];
+    set pipe (command mktemp)
+    command bash -c "$argv[1];
              echo -e \"\$?\" > $pipe;
              env | grep -e '^SDKMAN_\|^PATH' >> $pipe;
              env | grep -i -E \"^(`echo \${SDKMAN_CANDIDATES_CSV} | sed 's/,/|/g'`)_HOME\" >> $pipe;
              echo \"SDKMAN_OFFLINE_MODE=\${SDKMAN_OFFLINE_MODE}\" >> $pipe;
              echo \"SDKMAN_ENV=\${SDKMAN_ENV}\" >> $pipe" # it's not an environment variable!
-    set bashDump (cat $pipe; rm $pipe)
+    set bashDump (command cat $pipe)
+    command rm -f $pipe
 
     set sdkStatus $bashDump[1]
     set bashEnv $bashDump[2..-1]
@@ -81,7 +82,7 @@ function __fish_sdkman_run_in_bash
 end
 
 # Set up auto_env
-if grep -q "^sdkman_auto_env=true" "$SDKMAN_DIR/etc/config"
+if string match -qr "^sdkman_auto_env=true" <"$SDKMAN_DIR/etc/config"
     function __fish_sdkman_autoenv --on-variable PWD
         # Run the (modified) init script, which performs the checks and calls for us!
         __fish_sdkman_run_in_bash "$__fish_sdkman_load_sdk"
@@ -91,7 +92,7 @@ end
 # If this is a subshell of a(n initialized) fish owned by the same user,
 # no initialization necessary.
 # Otherwise:
-if not set -q SDKMAN_CANDIDATES_DIR; or test (ls -ld "$SDKMAN_CANDIDATES_DIR" | awk '{print $3}') != (whoami)
+if not set -q SDKMAN_CANDIDATES_DIR; or not test -O "$SDKMAN_CANDIDATES_DIR"
     __fish_sdkman_run_in_bash "source $__fish_sdkman_init"
 else if functions -q __fish_sdkman_autoenv
     __fish_sdkman_autoenv

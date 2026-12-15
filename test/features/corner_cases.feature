@@ -51,6 +51,27 @@ Feature: Corner Cases
             | current an      | ant           |
             | upgrade an      | ant           |
 
+    Scenario: Functions that shadow common tools
+        Given fish config file config_sdk.fish exists with content
+            """
+            for tool in awk basename bash cat curl dirname env find grep ls mkdir mktemp rm sed sort which whoami
+                function $tool
+                    echo garbage
+                end
+            end
+            """
+        When  we run "sdk use ant 1.9.9" in Fish
+        Then  the exit code is 0
+        And   the output contains "Using ant version 1.9.9 in this shell."
+        And   the output does not contain "garbage"
+        And   environment variable ANT_HOME ends with "/.sdkman/candidates/ant/1.9.9"
+        When  the user enters "uninstall an" into the prompt
+        Then  completion should propose "ant"
+        And   completion should not propose garbage
+        When  the user enters "uninstall ant 1" into the prompt
+        Then  completion should propose "1.10.1, 1.9.9"
+        And   completion should not propose garbage
+
     Scenario: Install a candidate in a session initialized by an older SDKMAN! release
         Given environment variable SDKMAN_CANDIDATES_DIR is set to "$HOME/.sdkman/candidates"
         When  we run "sdk install kscript" in Fish
