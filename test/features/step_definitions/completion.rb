@@ -23,6 +23,10 @@ Then('completion should propose {string}') do |completions|
   end
 end
 
+Then('completion should propose a version like {patterns}') do |patterns|
+  expect(@response).to include(*patterns.map { |p| a_string_matching(p) })
+end
+
 Then('completion should not propose {patterns}') do |exclusions_patterns|
   exclusions_patterns.each do |p|
     @response.each do |r|

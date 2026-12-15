@@ -78,6 +78,15 @@ function __fish_sdkman_installed_versions
     end
 end
 
+function __fish_sdkman_available_versions
+    if [ "$SDKMAN_OFFLINE_MODE" = true ]
+        return
+    end
+
+    set cmd (commandline -opc)
+    command curl -sf --max-time 5 "$SDKMAN_CANDIDATES_API/candidates/$cmd[3]/$SDKMAN_PLATFORM/versions/all" | string split ,
+end
+
 # # # # # #
 # Completion specification
 # # # # # #
@@ -88,10 +97,8 @@ complete -c sdk -f -n '__fish_sdkman_no_command' \
     -d 'Install new version'
 complete -c sdk -f -n '__fish_sdkman_using_command i install' \
         -a "(__fish_sdkman_candidates)"
-# TODO complete available versions --> issue #4
 complete -c sdk -f -n '__fish_sdkman_specifying_candidate i install' \
-            -a 'a.b.c' \
-            -d "version list unavailable"
+            -a "(__fish_sdkman_available_versions)"
 complete -c sdk -f -n '__fish_sdkman_specifying_candidate i install' \
             -a 'x.y.z' \
             -d "Specify path to install custom version."

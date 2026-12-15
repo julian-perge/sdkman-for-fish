@@ -63,10 +63,26 @@ Feature: Shell Completion
             | gra                     | gradle, grails | ant         |
             | grad                    | gradle         | ant, grails |
             | gradk                   |                | /.*/        |
-#            | ant 1.10.                 | 1.10.0, 1.10.1    | |  # TODO: list installable versions --> issue #4
             | ant 1.10.2-mine /tm     | /tmp/          | /bin        |
             | 'ant 1.10.2-mine /tmp ' |                | /.*/        |
         # NB: Excluding wildcard pattern /.*/ expresses "do not offer any completions"
+
+    Scenario: Completion for 'install' lists available versions
+        When the user enters "install ant 1.10." into the prompt
+        Then completion should propose a version like /^1\.10\.\d+$/
+        And  completion should not propose /^(?!1\.10\.).*$/
+
+    Scenario: Completion for 'install' without a version list
+        Given environment variable SDKMAN_CANDIDATES_API is set to "http://localhost:1"
+        When the user enters "install ant " into the prompt
+        Then completion should propose "x.y.z"
+        And  completion should not propose /^(?!x\.y\.z).*$/
+
+    Scenario: Completion for 'install' in offline mode
+        Given environment variable SDKMAN_OFFLINE_MODE is set to "true"
+        When the user enters "install ant " into the prompt
+        Then completion should propose "x.y.z"
+        And  completion should not propose /^(?!x\.y\.z).*$/
 
     Scenario Outline: Completion for 'uninstall'
         When the user enters "uninstall <cmd>" into the prompt
