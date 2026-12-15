@@ -130,10 +130,17 @@ Feature: Corner Cases
         Then  the exit code is 0
         And   the output contains "Done installing!"
 
-    @pending # cf. issue #10
     Scenario: PATH should contain only valid paths
         Given candidate kscript is installed
         When  candidate kscript is uninstalled
         Then  environment variable PATH cannot contain "sdkman/candidates/kscript/"
+
+    Scenario: Uninstalled candidate disappears from the current session
+        Given candidate kscript is installed at version 1.0.0
+        When  we run "sdk uninstall --force kscript 1.0.0" in Fish
+        Then  the exit code is 0
+        And   environment variable PATH does not contain "sdkman/candidates/kscript/"
+        And   environment variable PATH does contain "sdkman/candidates/ant/current/bin"
+        And   environment variable KSCRIPT_HOME has no value
 
     # TODO: add test that fails if `test` in conf.d/sdk.fish:80 errors (cf issue #28 et al.)

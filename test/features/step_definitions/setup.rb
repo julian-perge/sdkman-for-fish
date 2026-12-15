@@ -25,7 +25,7 @@ def _uninstall_candidate_version(candidate_dir)
   %r{/([^/]+)/([^/]+)$}.match(candidate_dir) do |match|
     candidate = match[1]
     version = match[2]
-    run_bash_command("sdk rm #{candidate} #{version}") unless version == 'current'
+    run_bash_command("sdk rm --force #{candidate} #{version}") unless version == 'current'
   end
 end
 

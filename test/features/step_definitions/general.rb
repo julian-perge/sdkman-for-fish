@@ -41,6 +41,18 @@ Then(/^environment variable ([A-Z_]+) ends with "([^"]+)"$/) do |key, value|
   expect(@response[:env][key]).to end_with(value)
 end
 
+Then('environment variable {env_name} does contain {string}') do |key, value|
+  expect(@response[:env][key]).to include(value)
+end
+
+Then('environment variable {env_name} does not contain {string}') do |key, value|
+  expect(@response[:env][key]).to_not include(value)
+end
+
+Then('environment variable {env_name} has no value') do |key|
+  expect(@response[:env]).to_not have_key(key)
+end
+
 def _output_lines
   @response[:stdout]
     .select { |line| !line.strip.empty? }

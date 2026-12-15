@@ -21,6 +21,22 @@ function __fish_sdkman_find_bash
     echo "WARNING: SDKMAN! needs bash 4 or newer, but none was found. On macOS, run 'brew install bash'." >&2
 end
 
+function __fish_sdkman_forget_candidates --argument-names keep
+    set -l dirs
+    for dir in $PATH
+        if not string match -q -- "$SDKMAN_CANDIDATES_DIR/*" "$dir"; or test "$keep" = existing -a -d "$dir"
+            set -a dirs "$dir"
+        end
+    end
+    set -gx PATH $dirs
+
+    for home in (set -gxn | string match '*_HOME')
+        if string match -q -- "$SDKMAN_CANDIDATES_DIR/*" "$$home"; and not test "$keep" = existing -a -d "$$home"
+            set -eg $home
+        end
+    end
+end
+
 # Runs the given command in bash, capturing some side effects
 # and repeating them on the current fish shell.
 # Returns the same status code as the given command.
@@ -65,6 +81,8 @@ function __fish_sdkman_run_in_bash
             # Note: This makes SDKMAN_{OFFLINE_MODE,ENV} environment variables.
             #       That gives it the behaviour we _want_!
         end
+
+        __fish_sdkman_forget_candidates existing
     end
 
     return $sdkStatus
