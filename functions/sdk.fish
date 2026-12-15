@@ -2,7 +2,7 @@
 
 # Copyright (c) 2018-2023 Raphael Reitzig
 # MIT License (MIT)
-# https://github.com/reitzig/sdkman-for-fish
+# https://github.com/julian-perge/sdkman-for-fish
 
 function sdk -d "Manage SDKs"
     # Guard: SDKMAN! needs to be installed

@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `sdk install <candidate> <TAB>` completes the available versions (upstream issue 4)
+
+### Fixes
+
+- `sdk install` works again with SDKMAN! 5.24 (upstream issue 111)
+- Use bash 4 or newer, also if bash 3.2 comes first on the PATH (upstream issue 95)
+- Respect `SDKMAN_DIR` if set in `config.fish`, and work right after `fisher install` (upstream issue 87)
+- Apply `sdkman_auto_env=true` to the directory fish starts in (upstream PR 79; thanks, Radovan Panák!)
+- Ignore user functions and aliases that shadow common tools
+  (upstream issue 23, upstream issue 60, upstream PR 70,
+  upstream PR 97, upstream PR 110; thanks, Reverier Xu, Matheus Ribeiro and Feng Yu!)
+- Remove uninstalled candidates from the `PATH` of the current session (upstream issue 10)
+- Use the SDKMAN! installation of the current user after `su` (upstream issue 25)
+
+### Changed
+
+- Needs fish 3.5 or newer
+- The plugin no longer generates `functions/__sdkman-noexport-init.sh`; you can delete that file
+
 ## [2.1.0] - 2024-04-03
 
 ### Added

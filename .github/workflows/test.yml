@@ -101,7 +101,7 @@ jobs:
       - name: Install sdkman-for-fish
         shell: fish "{0}"
         run: |
-          fisher install reitzig/sdkman-for-fish@${{ github.sha }}
+          fisher install ${{ github.repository }}@${{ github.sha }}
 
       - name: Confirm install
         shell: fish "{0}"

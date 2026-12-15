@@ -2,7 +2,7 @@
 
 # Copyright (c) 2018-2023 Raphael Reitzig
 # MIT License (MIT)
-# https://github.com/reitzig/sdkman-for-fish
+# https://github.com/julian-perge/sdkman-for-fish
 
 # Guard: SDKMAN! needs to be installed
 if not test -f "$SDKMAN_DIR/bin/sdkman-init.sh"
